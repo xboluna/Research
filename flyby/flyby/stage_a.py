@@ -10,6 +10,13 @@ def population(n, r, years, Tmin=.3, rmax=.1):
     v = r.normal(0, 156., (n, 3)); u = np.array([-0.4830, 0.7347, 0.4765]); v -= 232 * u    # Sun's motion, towards l=90 b~0, equatorial
     d = rmax * r.random(n); n0 = r.normal(size=(n, 3)); n0 /= np.linalg.norm(n0, axis=1)[:, None]
     return n0, v * KMS / d[:, None], tau, d, tau * np.log(10) * (lt1 - lt0) * 4 * np.pi * d**2 * rmax / n
+def draw_pool(S, nmax, seed, cut=10):
+    """nmax flybys drawn proportional to their weight among those with > cut expected photons (cheap proxy)."""
+    r = np.random.default_rng(seed); P = population(400000, r, 18); WTmax = WT[S.weeks[-1]]
+    t = np.linspace(.2, WTmax, 12); X = P[0][:, None] + P[1][:, None] * t[None, :, None]; al = P[2][:, None] > t; G = np.geomspace(1e-3, 1e8, 200)
+    fl = (np.interp(np.log(np.maximum(P[2][:, None] - t, 1e-3)), np.log(G), (ndot(G) * DE).sum(1)) * al / (4 * np.pi * (P[3][:, None] * np.linalg.norm(X, axis=2) * PC)**2)).mean(1)
+    N = fl * S.frac.shape[0] * 7.7e11 / 950 ; c = np.flatnonzero(N > cut); W = P[4][c].sum(); pk = r.choice(c, nmax, p=P[4][c] / W)
+    P = [a[pk] for a in P]; P[4] = np.full(nmax, W / nmax); return P, W, len(c)
 def one(i):
     n0, w, tau, d0, wt = (a[i] for a in P); r = np.random.default_rng(10_000 + i)
     mu, dirs, al = expected(S, n0, w, tau, d0)
@@ -26,13 +33,8 @@ def one(i):
 if __name__ == '__main__':
     path = D + ('/store_test.npz' if 'test' in sys.argv else '/store.npz'); nmax = int(sys.argv[1]); out = sys.argv[2]
     S = load_sky(path); z = np.load(path); NORM, LOC = z['norm'], z['loc']; BK = np.load(D + '/bkg.npy', mmap_mode='r')
-    r = np.random.default_rng(1); P = population(400000, r, 18)
-    # keep only PBHs with a plausible chance: cheap flux proxy, then subsample proportional to weight
-    t = np.linspace(.2, WT[S.weeks[-1]], 12); X = P[0][:, None] + P[1][:, None] * t[None, :, None]; al = P[2][:, None] > t
-    ph = (np.interp(np.log(np.maximum(P[2][:, None] - t, 1e-3)), np.log(G := np.geomspace(1e-3, 1e8, 200)), (ndot(G) * DE).sum(1)) * al / (4 * np.pi * (P[3][:, None] * np.linalg.norm(X, axis=2) * PC)**2)).mean(1) * 4e4 * 1e7 * len(S.weeks) * WEEK / 1e7 * .038
-    c = np.flatnonzero(ph > 10); W = P[4][c].sum(); pk = r.choice(c, nmax, p=P[4][c] / W); P = [a[pk] for a in P]; P[4] = np.full(nmax, W / nmax)
-    print('usable sky %.2f, photons kept %d' % (S.mask.mean(), len(S.t)))
-    print('candidates', len(c), 'pool N/ndot %.3e' % W, flush=True)
+    P, W, nc = draw_pool(S, nmax, 1)
+    print('candidates', nc, 'pool N/ndot %.3e' % W, flush=True)
     with ProcessPoolExecutor(4) as ex: R = np.array([x for x in ex.map(one, range(nmax), chunksize=4) if x])
     np.save(out, R); wt, M, ts, F, t0, st = R[:, 1:7].T
     for th in (25, 50, 60, 80): print(f'TS>{th}: N/ndot track {wt[ts > th].sum():.2e}')

@@ -15,14 +15,14 @@ def cell(x, y, z, NC, OFF):
     return OFF[r] + min(int(a / 360 * NC[r]), NC[r] - 1)
 
 @nb.njit(parallel=True, fastmath=True)
-def paint(L, order, st, v, j, q0, lt, je, k, ld0, dld, NC, OFF):
+def paint(L, order, st, v, j, q0, lt, je, k, ld0, dld, NC, OFF, qmin=.02):
     nd = lt.shape[2]                                       # one thread per time bin: no races
     for tb in nb.prange(L.shape[0]):
         for ii in range(st[tb], st[tb + 1]):
             i = order[ii]; t = lt[k[i], je[i]]; x, y, z = v[i, 0], v[i, 1], v[i, 2]
             dmax = 0
             for m in range(nd - 1, -1, -1):
-                if q0[i] * np.exp(t[m]) > .03: dmax = m; break
+                if q0[i] * np.exp(t[m]) > qmin: dmax = m; break
             R = np.degrees(np.exp(ld0 + dld * dmax))
             if R > 4: R = 4.
             dec = np.degrees(np.arcsin(z)); ra = np.degrees(np.arctan2(y, x)) % 360; cR = np.cos(np.radians(R))
@@ -35,14 +35,21 @@ def paint(L, order, st, v, j, q0, lt, je, k, ld0, dld, NC, OFF):
                     d2 = max(2 * (1 - cc), 1e-8); f = min(max((.5 * np.log(d2) - ld0) / dld, 0.), nd - 1.001); m = int(f)
                     L[tb, OFF[r] + c % n] += np.log1p(q0[i] * np.exp(t[m] + (f - m) * (t[m + 1] - t[m])))
 
-def build_maps(s, dt, f0):
-    tmax = WT[s.weeks[-1]] + .01; nt = int(np.ceil(tmax / dt)); jb = np.clip((s.yr / dt).astype(int), 0, nt - 1)
-    L = np.zeros((nt, OFF[-1]), 'f4'); o = np.argsort(jb, kind='stable'); st = np.searchsorted(jb[o], np.arange(nt + 1))
-    q0 = (f0 * FH[s.b] / s.I).astype('f4')
-    paint(L, o, st, s.v.astype('f8'), jb, q0, s.psf.ltab, s.psf.je(s.e), s.k.astype('i8'), s.psf.ld[0], s.psf.ld[1] - s.psf.ld[0], NC, OFF)
-    ra = np.concatenate([(np.arange(n) + .5) * 360 / n for n in NC]); de = np.repeat(DECC, NC); p8 = hp.ang2pix(8, ra, de, lonlat=True); ok = s.mask[hp.ang2pix(NS_B, ra, de, lonlat=True)]
-    wb = np.clip((WT[s.weeks] / dt).astype(int), 0, nt - 1); fb = np.zeros((nt, 768)); np.add.at(fb, wb, s.frac)
-    Q = f0 * FH.sum() * ((s.Q + s.Qh)[-2] * .4 + (s.Q + s.Qh)[-1] * .6)       # static expectation for the hard template (T~20 GeV)
+def _paint(s, rows, nrow, amp, qmin=.02):
+    L = np.zeros((nrow, OFF[-1]), 'f4'); o = np.argsort(rows, kind='stable'); st = np.searchsorted(rows[o], np.arange(nrow + 1))
+    paint(L, o, st, s.v.astype('f8'), rows, amp.astype('f4'), s.psf.ltab, s.psf.je(s.e), s.k.astype('i8'), s.psf.ld[0], s.psf.ld[1] - s.psf.ld[0], NC, OFF, qmin); return L
+_geo = {}
+def _geom(s):
+    if not _geo:
+        ra = np.concatenate([(np.arange(n) + .5) * 360 / n for n in NC]); de = np.repeat(DECC, NC); _geo.update(p8=hp.ang2pix(8, ra, de, lonlat=True), ok=s.mask[hp.ang2pix(NS_B, ra, de, lonlat=True)])
+    return _geo['p8'], _geo['ok']
+def build_maps(s, dt, f0, g):
+    """L[t, x]: LLR of the photons in time bin t for a source of flux f0 at x, minus the time-averaged sky's own contribution.
+    g = fraction of the mission a track of this speed tier dwells within a PSF: the per-bin penalty is log1p(g q)/g, which is
+    exact for a parked source (g=1: static residuals cancel) and tends to the usual linear term for fast movers (g->0)."""
+    tmax = WT[s.weeks[-1]] + .01; nt = int(np.ceil(tmax / dt)); q0 = f0 * FH[s.b] / s.I
+    L = _paint(s, np.clip((s.yr / dt).astype(int), 0, nt - 1), nt, q0); Q = _paint(s, np.arange(len(s.e)) % 8, 8, q0 * g, .02 * g).sum(0) / g
+    p8, ok = _geom(s); wb = np.clip((WT[s.weeks] / dt).astype(int), 0, nt - 1); fb = np.zeros((nt, 768)); np.add.at(fb, wb, s.frac)
     for t in range(nt): L[t] -= (fb[t][p8] * Q).astype('f4'); L[t][~ok] = 0
     return L
 
@@ -111,5 +118,6 @@ def refine(s, tr, dt, full=True):
         sim = np.vstack([q] + [q + sc * np.eye(6)[i] * (1 if it == 0 else -.5) for i in range(6)])
         r = minimize(f, q, method='Nelder-Mead', options=dict(initial_simplex=sim, maxfev=260, xatol=1e-5, fatol=.05)); q = r.x
     n0, w, _, tau = params_to_track(q, tm, base); return -r.fun, n0, w, tau, ph0
-"""Search tiers: (time bin [yr], speed range [deg/yr], pair separation range [yr], reference flux)."""
-TIERS = [(.25, (0., 1.), (2.5, 19.), 1.5e-10), (.0625, (.8, 5.), (.4, 3.), 6e-10)]
+"""Search tiers: time bin [yr], speed range [deg/yr], pair separation [yr], reference 1-500 GeV flux, dwell fraction."""
+TIERS = [(.5, (0., .3), (3., 19.), 1e-10, .25), (.25, (.25, 1.), (2., 14.), 1.5e-10, .05), (.0625, (.9, 4.), (.5, 3.5), 3e-10, .01)]
+TEST_TIERS = [(.25, (0., 1.), (.5, 2.6), 5e-10, .4), (.0625, (.9, 5.), (.3, 2.6), 5e-10, .06)]

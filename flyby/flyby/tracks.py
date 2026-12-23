@@ -4,6 +4,7 @@ import numpy as np, numba as nb, healpy as hp
 from response import *
 from astropy.io import fits
 PC = 3.0857e18; KMS = 1e5 * YR / PC                       # pc/yr per km/s
+BX = 4                                                     # energy bins >= BX (>~3.5 GeV): photon-by-photon static term
 WT = (np.arange(0, 1100) - W0 + .5) * WEEK / YR            # week centre, yr since T0
 def mass(tau): return 1e10 * (np.maximum(tau, 1e-9) * YR / 407)**(1 / 3)
 def temp(tau): return 1.058e13 / mass(tau)                  # GeV
@@ -26,18 +27,19 @@ class Sky:
     def __init__(s, path=None):
         z = np.load(path or D + '/store.npz'); s.weeks = z['weeks']
         for a in ('t', 'e', 'k', 'b', 'I', 'v', 'w', 'start'): setattr(s, a, z[a])
-        s.X = np.load(D + '/expo.npy', mmap_mode='r'); s.norm = np.minimum(z['norm'], 1.); s.psf = PSF(); s.mask = make_mask(); ok = s.mask[hp.vec2pix(NS_B, *s.v.T.astype(float))]
+        s.X = np.load(D + '/expo.npy', mmap_mode='r'); s.norm = np.minimum(z['norm'], 1.); s.psf = PSF(); s.mask = make_mask(); ok = s.mask[hp.vec2pix(NS_B, *s.v.T.astype(float))] & ~((s.k == 0) & (s.b < BX))   # worst-PSF soft photons carry ~no information
         ip = hp.vec2pix(64, *s.v[ok].T.astype(float)); s.start = np.searchsorted(ip, np.arange(12 * 64**2 + 1))
         for a in ('t', 'e', 'k', 'b', 'I', 'v', 'w'): setattr(s, a, getattr(s, a)[ok])
         s.yr = ((s.t - T0) / YR).astype('f4')
 
-def load_sky(path=None, seed=0, scramble=True):
-    s = Sky(path)
+def load_sky(path=None, seed=0, scramble=True, hook=None):
+    s = Sky(path); s.frac = exposure_fraction(s)
     if scramble:
         r = np.random.default_rng(seed); p8 = hp.vec2pix(8, *s.v.T.astype(float)); o = np.argsort(p8, kind='stable'); c = np.searchsorted(p8[o], np.arange(769)); y = s.yr.copy()
         for i in range(768): a = o[c[i]:c[i + 1]]; y[a] = s.yr[a[r.permutation(len(a))]]
         s.yr = y
-    s.frac = exposure_fraction(s); build_static(s)
+    if hook: hook(s)                                        # e.g. add injected photons before the static maps are built
+    build_static(s)
     return s
 
 def expected(s, n0, w, tau, d0):
@@ -45,7 +47,7 @@ def expected(s, n0, w, tau, d0):
     t = WT[s.weeks]; x = n0 + np.outer(t, w); r = np.linalg.norm(x, axis=1); al = tau - t > 0
     p = hp.vec2pix(8, *(x / r[:, None]).T); X = s.X[s.weeks, p] * s.norm * s.mask[hp.vec2pix(NS_B, *(x / r[:, None]).T)][:, None, None]
     m = X * (ndot(np.where(al, tau - t, 1.)) * DE)[:, :, None] / (4 * np.pi * (d0 * r * PC)**2)[:, None, None]
-    return m * al[:, None, None], x / r[:, None], al
+    m[:, :BX, 0] = 0; return m * al[:, None, None], x / r[:, None], al
 
 @nb.njit(cache=True, fastmath=True)
 def _fit(q, M):                                            # max_F sum log1p(F q) - F M  (F relative to predicted flux)
@@ -91,7 +93,7 @@ def static_map(s, sel=None):
     rc = np.minimum(np.degrees(np.array([[np.interp(.95, s.psf.cum[k, j], s.psf.d) for j in range(len(s.psf.lde))] for k in range(4)])), 3.)
     s.rcut = rc; Q = np.zeros((4, len(TG), OFF[-1]), 'f4')
     paint_lin(Q, amp, s.v[i].astype('f8'), s.psf.je(s.e[i]), s.k[i].astype('i8'), s.psf.ltab, s.psf.ld[0], s.psf.ld[1] - s.psf.ld[0], NC, OFF, rc); return Q.sum(0)
-BX = 4                                                     # bins >= BX (>~3.5 GeV) are treated photon by photon, never via the map
+# bins >= BX (>~3.5 GeV) are treated photon by photon, never via the map
 def build_static(s, sel=None):
     i = np.arange(len(s.e)) if sel is None else sel; a, b = static_map(s, i[s.b[i] < BX]), static_map(s, i[s.b[i] >= BX])
     if sel is None: s.Q, s.Qh = a, b
