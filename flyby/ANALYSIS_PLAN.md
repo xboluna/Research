@@ -1,5 +1,27 @@
 # Discovery search: analysis plan
 
+## FROZEN: version 2 passed validation (committed before the unscrambled sky was searched)
+- Flare 43, all 1,707 clustered fits finalized: 0 pass. Scrambled skies 101-112: 0 pass (highest TS 70.1).
+- Sensitivity from flyby 33: 14 of 400 injected flybys pass, N/ndot = 7.1e-3, 99% limit 647 per pc^3 per yr if nothing
+  passes (Poisson error on 14 is about 27%, before systematics). The two tuning skies give 12 and 8.
+
+### The one real run
+`discover.py real 0 OUT 1`, then `finalize.py real 0 OUT FIN`. The trailing 1 only raises the cap from 400 to 1,200
+candidate tracks per tier, as in the flare and flyby skies; the scrambled skies stayed under 400 after the cut.
+
+### Interpretation, fixed in advance
+- Rule: TS > 75, r1 > 30, gof < 40. Passing fits in one cluster count once.
+- A passing cluster is a *candidate*, not a discovery. Simulated flares were single bursts, so repeated flaring by real
+  sources is an untested background.
+- Test for each: delete photons within 1 degree of every 4FGL-DR4 source with Variability_Index > 24.7 or an AGN class
+  (bll, fsrq, bcu, agn, rdg, any case), and rescore the same track. TS < 30 left: attributed to catalogued sources.
+  Otherwise: unexplained, needing an independent analysis before any claim.
+- The limit counts every passing cluster, attributed or not (99% Poisson upper limits: 4.61 for 0, 6.64 for 1, 8.41 for 2).
+- 647 assumes the real sky is as searchable as a scrambled one. After the run, the flyby-33 population is injected into
+  the unscrambled sky and the efficiency remeasured. The final limit uses that number. If a tier hits the 1,200 cap,
+  that is reported.
+- Everything with TS > 75 is summarised, pass or fail. No rule changes after this commit.
+
 ## Outcome of version 1: FAILED validation (24 Dec 2026)
 Finalizing all 1,699 flare-42 fits, 3 passed (two flares; the random audit of 400 had shown 0). Criterion 1 fails, so
 the real sky was not searched. In each leak the fit puts the explosion just after a flare, so the flare passes as the
