@@ -1,0 +1,11 @@
+loaded 11273457 photons, 63s
+  tier 0: maps 32s pairs 88s seeds 519840 hits 137162 top [190.02065 190.0512  190.53886]
+  tier 1: maps 39s pairs 321s seeds 519840 hits 131444 top [256.6949  259.01242 260.0583 ]
+  tier 2: maps 57s pairs 266s seeds 519840 hits 184502 top [157.33046 158.35835 159.64159]
+refined 900 in 918s; top TS [1058.4 1046.3 1011.6  989.9  964.4  827.4  785.2  763.6  712.9  645.2]
+TS>30: N/ndot at true track 4.29e-02 | blind-recovered 2.17e-02 | recovery 0.48
+TS>40: N/ndot at true track 3.83e-02 | blind-recovered 1.96e-02 | recovery 0.49
+TS>50: N/ndot at true track 3.10e-02 | blind-recovered 1.81e-02 | recovery 0.55
+TS>60: N/ndot at true track 2.53e-02 | blind-recovered 1.71e-02 | recovery 0.63
+TS>80: N/ndot at true track 1.91e-02 | blind-recovered 1.40e-02 | recovery 0.68
+total 1790s

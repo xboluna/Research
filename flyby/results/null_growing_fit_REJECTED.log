@@ -1,0 +1,13 @@
+null T=0.4 trueTS   70 fit  420 win 0.0-18.4 tau 3127972.1
+null T=0.3 trueTS  117 fit  183 win 2.0-3.6 tau 3146617.1
+null T=0.3 trueTS  170 fit  489 win 0.0-18.4 tau 3150437.6
+T=0.6 no seed
+null T=0.4 trueTS   75 fit   13 win 17.2-17.9 tau 4469.3
+null T=0.3 trueTS  322 fit  721 win 0.0-18.4 tau 3103080.5
+T=1.4 no seed
+null T=2.2 trueTS  223 fit   11 win 0.2-1.4 tau 32.8
+null T=2.0 trueTS   76 fit  206 win 4.1-18.4 tau 3078970.9
+null T=0.7 trueTS   82 fit    0 win 0.0-1.2 tau 23.8
+null T=1.5 trueTS  641 fit  208 win 0.0-18.4 tau 3100059.1
+null T=0.5 trueTS  357 fit  286 win 0.0-18.4 tau 3162196.0
+null T=1.2 trueTS  154 fit  494 win 0.0-18.4 tau 3162261.1

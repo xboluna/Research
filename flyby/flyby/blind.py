@@ -54,45 +54,55 @@ def build_maps(s, dt, f0, g, T=20.):
     return L
 
 @nb.njit(parallel=True, fastmath=True)
-def pairs(L, dt, v, t, sidx, sst, cand, wmin, wmax, tmin, tmaxsep, thr, NC, OFF, pivots, nmax):
+def pairs(L, dt, v, t, sidx, rst, sra, ra, dec, wmin, wmax, tmin, tmaxsep, thr, NC, OFF, pivots):
     """For pivot photon a and later partner b: great-circle track; score = best contiguous LLR containing [ta,tb]."""
     nt = L.shape[0]; P = len(pivots); out = np.full((P, 8), 0., np.float32)
     for pi in nb.prange(P):
-        a = pivots[pi]; best = thr
-        for ci in range(cand[pi, 0].item(), cand[pi, 1].item()):
-            b = sidx[ci]; sep = t[b] - t[a]
-            if sep < tmin or sep > tmaxsep: continue
-            c = v[a, 0] * v[b, 0] + v[a, 1] * v[b, 1] + v[a, 2] * v[b, 2]
-            if c < -0.2: continue
-            th = np.arccos(min(1., c)); om = np.degrees(th) / sep
-            if om < wmin or om > wmax: continue
-            sn = max(np.sin(th), 1e-9); ex = (v[b, 0] - c * v[a, 0]) / sn; ey = (v[b, 1] - c * v[a, 1]) / sn; ez = (v[b, 2] - c * v[a, 2]) / sn; rt = th / sep
-            ja = min(int(t[a] / dt), nt - 1); jb = min(int(t[b] / dt), nt - 1); S = 0.; bad = False; n = 0
-            for j in range(ja, jb + 1):
-                p = rt * ((j + .5) * dt - t[a]); cp, sp = np.cos(p), np.sin(p)
-                S += L[j, cell(v[a, 0] * cp + ex * sp, v[a, 1] * cp + ey * sp, v[a, 2] * cp + ez * sp, NC, OFF)]; n += 1
-                if n > 12 and S < 1.: bad = True; break
-            if bad or S < thr * .3: continue
-            r = 0.; g = 0.; j2 = jb
-            for j in range(jb + 1, nt):
-                p = rt * ((j + .5) * dt - t[a]); cp, sp = np.cos(p), np.sin(p); r += L[j, cell(v[a, 0] * cp + ex * sp, v[a, 1] * cp + ey * sp, v[a, 2] * cp + ez * sp, NC, OFF)]
-                if r > g: g = r; j2 = j
-                if r < g - 8: break
-            r2 = 0.; g2 = 0.; j1 = ja
-            for j in range(ja - 1, -1, -1):
-                p = rt * ((j + .5) * dt - t[a]); cp, sp = np.cos(p), np.sin(p); r2 += L[j, cell(v[a, 0] * cp + ex * sp, v[a, 1] * cp + ey * sp, v[a, 2] * cp + ez * sp, NC, OFF)]
-                if r2 > g2: g2 = r2; j1 = j
-                if r2 < g2 - 8: break
-            S += g + g2
-            if S > best: best = S; out[pi, 0] = S; out[pi, 1] = a; out[pi, 2] = b; out[pi, 3] = om; out[pi, 4] = j1; out[pi, 5] = j2
+        a = pivots[pi]; best = thr; lim = min(wmax * tmaxsep, 95.)
+        for rw in range(max(0, int(dec[a] - lim + 90)), min(179, int(dec[a] + lim + 90)) + 1):    # 1-deg declination rows, RA-sorted
+          i0, i1 = rst[rw], rst[rw + 1]
+          if i1 <= i0: continue
+          e1 = max(abs(rw - 90.), abs(rw - 89.)); z = np.sin(np.radians(lim)) / max(np.cos(np.radians(min(abs(dec[a]), 90.))), 1e-6)
+          dra = 180. if (abs(dec[a]) + lim >= 89. or z >= 1.) else np.degrees(np.arcsin(z)) + .01
+          for wrap in range(3):
+            r0 = ra[a] - dra + 360 * (wrap - 1); r1 = ra[a] + dra + 360 * (wrap - 1)
+            if dra >= 180.:
+                if wrap != 1: continue
+                r0, r1 = -1., 361.
+            if r1 < 0 or r0 > 360: continue
+            c0 = i0 + np.searchsorted(sra[i0:i1], r0); c1 = i0 + np.searchsorted(sra[i0:i1], r1)
+            for ci in range(c0, c1):
+                b = sidx[ci]; sep = t[b] - t[a]
+                if sep < tmin or sep > tmaxsep: continue
+                c = v[a, 0] * v[b, 0] + v[a, 1] * v[b, 1] + v[a, 2] * v[b, 2]
+                if c < -0.2: continue
+                th = np.arccos(min(1., c)); om = np.degrees(th) / sep
+                if om < wmin or om > wmax: continue
+                sn = max(np.sin(th), 1e-9); ex = (v[b, 0] - c * v[a, 0]) / sn; ey = (v[b, 1] - c * v[a, 1]) / sn; ez = (v[b, 2] - c * v[a, 2]) / sn; rt = th / sep
+                ja = min(int(t[a] / dt), nt - 1); jb = min(int(t[b] / dt), nt - 1); S = 0.; bad = False; n = 0
+                for j in range(ja, jb + 1):
+                    p = rt * ((j + .5) * dt - t[a]); cp, sp = np.cos(p), np.sin(p)
+                    S += L[j, cell(v[a, 0] * cp + ex * sp, v[a, 1] * cp + ey * sp, v[a, 2] * cp + ez * sp, NC, OFF)]; n += 1
+                    if n > 12 and S < 1.: bad = True; break
+                if bad or S < thr * .3: continue
+                r = 0.; g = 0.; j2 = jb
+                for j in range(jb + 1, nt):
+                    p = rt * ((j + .5) * dt - t[a]); cp, sp = np.cos(p), np.sin(p); r += L[j, cell(v[a, 0] * cp + ex * sp, v[a, 1] * cp + ey * sp, v[a, 2] * cp + ez * sp, NC, OFF)]
+                    if r > g: g = r; j2 = j
+                    if r < g - 8: break
+                r2 = 0.; g2 = 0.; j1 = ja
+                for j in range(ja - 1, -1, -1):
+                    p = rt * ((j + .5) * dt - t[a]); cp, sp = np.cos(p), np.sin(p); r2 += L[j, cell(v[a, 0] * cp + ex * sp, v[a, 1] * cp + ey * sp, v[a, 2] * cp + ez * sp, NC, OFF)]
+                    if r2 > g2: g2 = r2; j1 = j
+                    if r2 < g2 - 8: break
+                S += g + g2
+                if S > best: best = S; out[pi, 0] = S; out[pi, 1] = a; out[pi, 2] = b; out[pi, 3] = om; out[pi, 4] = j1; out[pi, 5] = j2
     return out
 
-def run_pairs(L, dt, v, t, wmin, wmax, tmin, tsep, thr, pivots=None, chunk=6000):
-    """Partners come from a declination-sorted list, so only a band |ddec|<wmax*tsep is visited."""
-    dec = v[:, 2]; o = np.argsort(dec); ds = dec[o]; piv = np.arange(len(t)) if pivots is None else pivots; res = []
-    dd = np.degrees(np.arcsin(np.clip(dec[piv], -1, 1))); lim = wmax * tsep
-    lo = np.searchsorted(ds, np.sin(np.radians(np.maximum(dd - lim, -90)))); hi = np.searchsorted(ds, np.sin(np.radians(np.minimum(dd + lim, 90)))); C = np.c_[lo, hi]
-    for i in range(0, len(piv), chunk): res.append(pairs(L, dt, v.astype('f8'), t.astype('f8'), o, o, C[i:i + chunk], wmin, wmax, tmin, tsep, thr, NC, OFF, piv[i:i + chunk], 0))
+def run_pairs(L, dt, v, t, wmin, wmax, tmin, tsep, thr, chunk=6000):
+    v = v.astype('f8'); t = t.astype('f8'); dec = np.degrees(np.arcsin(np.clip(v[:, 2], -1, 1))); ra = np.degrees(np.arctan2(v[:, 1], v[:, 0])) % 360
+    row = np.clip((dec + 90).astype(int), 0, 179); o = np.lexsort((ra, row)); rst = np.searchsorted(row[o], np.arange(181)); piv = np.arange(len(t)); res = []
+    for i in range(0, len(piv), chunk): res.append(pairs(L, dt, v, t, o, rst, ra[o], ra, dec, wmin, wmax, tmin, tsep, thr, NC, OFF, piv[i:i + chunk]))
     r = np.concatenate(res); return r[r[:, 0] > 0]
 
 def params_to_track(p, tm, base):
@@ -115,7 +125,7 @@ def refine(s, tr, dt, full=True):
         if not (-1.5 < q[5] < 6.5) or np.abs(q[4]) > 3 or 10**q[5] < .3: return 0.
         n0, w, _, tau = params_to_track(q, tm, base); return -ts_track(s, n0, w, tau, .01, ph)[0]
     best = None
-    for tau in {round(float(max(t2, .5)) + .2, 2), 30., tau_of_T(1.5), tau_of_T(.5)}:
+    for tau in {round(float(max(t2, .5)) + .2, 2), 30., 1e4}:
         q0 = np.array([0, 0, rt, 0, 0, np.log10(tau)]); v0 = f(q0)
         if best is None or v0 < best[0]: best = (v0, q0)
     v0, q = best; sc = np.array([.002, .002, .001, .001, .03, .15]); T = max(t2 - t1, .5); sc[2:4] = .003 / T * 2
@@ -131,5 +141,5 @@ HOT = [(.5, (0., .3), (3., 19.), 1e-10, .25, 20., (1e4, 5e5), 0), (.25, (.25, 1.
        (.0625, (.9, 4.), (.5, 3.5), 3e-10, .01, 20., (1e4, 5e5), 0)]
 COOL = [(.0625, (.6, 4.), (.4, 2.5), 2e-10, .01, 1.5, (4e3, 3e4), 2), (.04, (3., 13.), (.08, .9), 5e-10, .004, 1.5, (4e3, 3e4), 2),
         (.0625, (.6, 4.), (.3, 1.6), 2e-10, .01, .5, (2e3, 7e3), 3), (.04, (3., 13.), (.08, .6), 5e-10, .004, .5, (2e3, 7e3), 3)]
-TIERS = HOT + COOL
+TIERS = HOT      # COOL is NOT validated: cold fits (T<0.3 GeV) give null-sky TS in the hundreds. Opt in with "cool" on the command line.
 TEST_TIERS = [(.25, (0., 1.), (.5, 2.6), 5e-10, .4, 20., (1e4, 5e5), 0), (.0625, (.9, 5.), (.3, 2.6), 5e-10, .06, 20., (1e4, 5e5), 0)]
