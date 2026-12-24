@@ -15,7 +15,7 @@ def ndot(tau):                                             # photons /MeV/s at E
     return (fr + 1.13e19 * x**6 / (np.expm1(np.clip(x, 1e-9, 500)) * F)) / 1e3
 
 def make_mask():
-    """True = usable. Drops |b|<8, bright or variable catalogued sources, extended sources, Sun/Moon not handled here."""
+    """True = usable. Drops |b|<8, bright or variable catalogued sources, extended sources (Sun/Moon: see sunmoon.py)."""
     n = hp.nside2npix(NS_B); lon, lat = hp.pix2ang(NS_B, np.arange(n), lonlat=True); g = hp.Rotator(coord=['C', 'G'])(np.radians(90 - lat), np.radians(lon))
     ok = np.abs(90 - np.degrees(g[0])) > 8; c = fits.open(D + '/fl16y.fit')[1].data; sg = np.nan_to_num(c['Signif_Avg']); var = np.nan_to_num(c['Variability_Index']) > 35
     rad = np.select([sg > 100, sg > 50, (sg > 20) & var, sg > 20, var, np.char.strip(c['Extended_Source_Name'].astype(str)) != ''], [3., 2., 1.5, 1., .7, 1.5], 0.)
@@ -27,7 +27,8 @@ class Sky:
     def __init__(s, path=None):
         z = np.load(path or D + '/store.npz'); s.weeks = z['weeks']
         for a in ('t', 'e', 'k', 'b', 'I', 'v', 'w', 'start'): setattr(s, a, z[a])
-        s.X = np.load(D + '/expo.npy', mmap_mode='r'); s.norm = np.minimum(z['norm'], 1.); s.psf = PSF(); s.mask = make_mask(); ok = s.mask[hp.vec2pix(NS_B, *s.v.T.astype(float))] & ~((s.k == 0) & (s.b < BX))   # worst-PSF soft photons carry ~no information
+        sm = np.load(D + '/sunmoon.npy', mmap_mode='r') if (path is None or path.endswith('/store.npz')) else True   # Sun/Moon photon cut
+        s.X = np.load(D + '/expo.npy', mmap_mode='r'); s.norm = np.minimum(z['norm'], 1.); s.psf = PSF(); s.mask = make_mask(); ok = s.mask[hp.vec2pix(NS_B, *s.v.T.astype(float))] & ~((s.k == 0) & (s.b < BX)) & sm   # worst-PSF soft photons carry ~no information
         ip = hp.vec2pix(64, *s.v[ok].T.astype(float)); s.start = np.searchsorted(ip, np.arange(12 * 64**2 + 1))
         for a in ('t', 'e', 'k', 'b', 'I', 'v', 'w'): setattr(s, a, getattr(s, a)[ok])
         s.yr = ((s.t - T0) / YR).astype('f4')
@@ -101,6 +102,13 @@ def build_static(s, sel=None):
 def exposure_fraction(s):                                  # [week, ns8 pix]: share of livetime x area, as seen by the photons themselves
     x = s.X[s.weeks][:, :, 3:7].sum((2, 3)); return x / x.sum(0)
 
+@nb.njit(cache=True)
+def _slog(F, q):                                           # sum log(1 + F q) via running products (one log per ~1e200)
+    s = 0.; p = 1.
+    for i in range(len(q)):
+        p *= 1. + F * q[i]
+        if p > 1e200: s += np.log(p); p = 1.
+    return s + np.log(p)
 @nb.njit(cache=True, fastmath=True)
 def _fit2(q, qb, M):                                       # max_F sum log1p(F q) - sum log1p(F qb) - F M ; qb = exact time-means for the strong photons
     best, bf = 0., 0.
@@ -108,7 +116,7 @@ def _fit2(q, qb, M):                                       # max_F sum log1p(F q
     for stage in range(3):
         n = 25 if stage == 0 else 9; c0, st = def_l, (def_h - def_l) / (n - 1); b1 = 0.; k1 = -1
         for i in range(n):
-            F = np.exp(c0 + i * st); g = np.log1p(F * q).sum() - np.log1p(F * qb).sum() - F * M
+            F = np.exp(c0 + i * st); g = _slog(F, q) - _slog(F, qb) - F * M
             if g > b1: b1 = g; k1 = i
         if k1 < 0: break
         if b1 > best: best = b1; bf = np.exp(c0 + k1 * st)
@@ -118,10 +126,20 @@ def _fit2(q, qb, M):                                       # max_F sum log1p(F q
 def _close(x, v, cut):
     o1 = []; o2 = []; o3 = []
     a, b = x[0], x[len(x) - 1]; px = a[1] * b[2] - a[2] * b[1]; py = a[2] * b[0] - a[0] * b[2]; pz = a[0] * b[1] - a[1] * b[0]; pn = np.sqrt(px * px + py * py + pz * pz)
+    nw = len(x); lin = pn > 1e-3; ph = np.zeros(nw)
+    if lin:                                                 # tracks are planar arcs < 180 deg: week phases are monotone, so bisect them
+        px /= pn; py /= pn; pz /= pn; ux, uy, uz = py * a[2] - pz * a[1], pz * a[0] - px * a[2], px * a[1] - py * a[0]
+        for w in range(nw): ph[w] = np.arctan2(x[w, 0] * ux + x[w, 1] * uy + x[w, 2] * uz, x[w, 0] * a[0] + x[w, 1] * a[1] + x[w, 2] * a[2])
+        for w in range(1, nw):
+            if ph[w] < ph[w - 1]: lin = False; break
     for i in range(len(v)):
-        lim = 1 - .5 * cut[i]**2
-        if pn > 1e-3 and abs(px * v[i, 0] + py * v[i, 1] + pz * v[i, 2]) / pn > cut[i] * 1.02: continue
-        for w in range(len(x)):
+        lim = 1 - .5 * cut[i]**2; w0 = 0; w1 = nw
+        if lin:
+            sb = px * v[i, 0] + py * v[i, 1] + pz * v[i, 2]
+            if abs(sb) > cut[i] * 1.02: continue
+            r = lim / np.sqrt(max(1 - sb * sb, 1e-12)); hw = (np.arccos(r) if r < 1 else 0.) + 1e-4
+            p = np.arctan2(v[i, 0] * ux + v[i, 1] * uy + v[i, 2] * uz, v[i, 0] * a[0] + v[i, 1] * a[1] + v[i, 2] * a[2]); w0 = np.searchsorted(ph, p - hw); w1 = np.searchsorted(ph, p + hw, 'right')
+        for w in range(w0, w1):
             c = v[i, 0] * x[w, 0] + v[i, 1] * x[w, 1] + v[i, 2] * x[w, 2]
             if c > lim: o1.append(i); o2.append(w); o3.append(np.sqrt(max(2 - 2 * c, 1e-10)))
     return np.array(o1, np.int64), np.array(o2, np.int64), np.array(o3, np.float64)
@@ -140,7 +158,7 @@ def ratios(s, n0, w, tau, d0, ph):
     delta = np.linalg.norm(x[m] / r[m, None] - v[m], axis=1); cut = delta < np.radians(s.rcut[k[m], s.psf.je(e[m])])
     return cut * np.exp(L[j, b[m]]) / (4 * np.pi * (d0 * r[m] * PC)**2) * s.psf.dens(delta, e[m], k[m]) / I[m], m
 
-def ts_track(s, n0, w, tau, d0, ph, extra=None):
+def ts_track(s, n0, w, tau, d0, ph, extra=None, parts=False):
     """Motion-only TS: photon positions/energies are given, only arrival times are tested. Expected term comes from the
     time-averaged data (s.Q) times the exposure fraction, so a static residual or stationary source scores <= 0.
     extra: photons in ph that are not in s.Q yet (single injections)."""
@@ -157,6 +175,7 @@ def ts_track(s, n0, w, tau, d0, ph, extra=None):
     if len(hi):                                             # exact exposure-weighted mean S/B over the mission, for on-time AND off-time photons
         ix, iw, dl = _close(xs, v[hi].astype('f8'), np.radians(s.rcut[k[hi], s.psf.je(e[hi])])); ii = hi[ix]; wi = iw * st; full = np.zeros(len(b))
         np.add.at(full, ii, st * fw[wi] * N[wi, b[ii]] * s.psf.dens(dl, e[ii], k[ii]) / I[ii]); qb = full[full > 0]
+    if parts: return *_fit2(q.astype('f8'), qb, float(M)), q, mk, qb, M, t[al], x, fw * N.sum(1)
     return _fit2(q.astype('f8'), qb, float(M))
 
 def inject(s, n0, w, tau, d0, r):

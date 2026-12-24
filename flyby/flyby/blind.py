@@ -111,6 +111,7 @@ def params_to_track(p, tm, base):
 def seed_track(s, row, v, t):
     a, b = int(row[1]), int(row[2]); va, vb = v[a].astype(float), v[b].astype(float); th = np.arccos(np.clip(va @ vb, -1, 1)); sep = t[b] - t[a]
     ex = vb - (va @ vb) * va; ex /= max(np.linalg.norm(ex), 1e-9); return va, ex, th / sep, float(t[a]), row
+LTMAX = np.log10(tau_of_T(.8))      # coldest source the hot channel may fit; colder ones are not modelled well enough (see README)
 def refine(s, tr, dt, full=True):
     va, ex, rt, ta, row = tr; t1, t2 = row[4] * dt, (row[5] + 1) * dt; tm = .5 * (t1 + t2); p = rt * (tm - ta)
     n = va * np.cos(p) + ex * np.sin(p); e1 = -va * np.sin(p) + ex * np.cos(p); base = (n, e1, np.cross(n, e1)); tl = WT[s.weeks]
@@ -122,7 +123,7 @@ def refine(s, tr, dt, full=True):
         hx, _, _ = _close(dirs[::max(1, len(dirs) // 300)], ph0[5][h].astype('f8'), rc[h] - np.radians(.4)); keep[h[np.unique(hx)]] = True
     ph0 = tuple(a[keep] for a in ph0); end = tl[-1]
     def f(q, ph=ph0):
-        if not (-1.5 < q[5] < 6.5) or np.abs(q[4]) > 3 or 10**q[5] < .3: return 0.
+        if not (-1.5 < q[5] < LTMAX) or np.abs(q[4]) > 3 or 10**q[5] < .3: return 0.
         n0, w, _, tau = params_to_track(q, tm, base); return -ts_track(s, n0, w, tau, .01, ph)[0]
     best = None
     for tau in {round(float(max(t2, .5)) + .2, 2), 30., 1e4}:
