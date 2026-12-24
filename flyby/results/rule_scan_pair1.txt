@@ -1,0 +1,84 @@
+true>65 51 W 0.0005111203791976454 flare fits 400 null max [np.float64(60.5), np.float64(64.5), np.float64(59.0), np.float64(60.1)]
+none                       bar 65 flybys 32 N/ndot 1.64e-02 unmatched 365 | flare cands 389 (touch  95)
+none                       bar 70 flybys 31 N/ndot 1.58e-02 unmatched 345 | flare cands 386 (touch  94)
+r1>0 gof<30                bar 65 flybys 19 N/ndot 9.71e-03 unmatched 40 | flare cands   1 (touch   1)
+r1>0 gof<35                bar 65 flybys 20 N/ndot 1.02e-02 unmatched 44 | flare cands   1 (touch   1)
+r1>0 gof<40                bar 65 flybys 20 N/ndot 1.02e-02 unmatched 47 | flare cands   2 (touch   2)
+r1>0 gof<50                bar 65 flybys 21 N/ndot 1.07e-02 unmatched 48 | flare cands   7 (touch   6)
+r1>0 gof<60                bar 65 flybys 21 N/ndot 1.07e-02 unmatched 49 | flare cands   7 (touch   6)
+r1>10 gof<30               bar 65 flybys 16 N/ndot 8.18e-03 unmatched 15 | flare cands   0 (touch   0)
+r1>10 gof<35               bar 65 flybys 17 N/ndot 8.69e-03 unmatched 18 | flare cands   0 (touch   0)
+r1>10 gof<40               bar 65 flybys 17 N/ndot 8.69e-03 unmatched 20 | flare cands   0 (touch   0)
+r1>10 gof<50               bar 65 flybys 18 N/ndot 9.20e-03 unmatched 21 | flare cands   2 (touch   1)
+r1>10 gof<60               bar 65 flybys 18 N/ndot 9.20e-03 unmatched 21 | flare cands   2 (touch   1)
+r1>15 gof<30               bar 65 flybys 16 N/ndot 8.18e-03 unmatched  7 | flare cands   0 (touch   0)
+r1>15 gof<35               bar 65 flybys 17 N/ndot 8.69e-03 unmatched 10 | flare cands   0 (touch   0)
+r1>15 gof<40               bar 65 flybys 17 N/ndot 8.69e-03 unmatched 12 | flare cands   0 (touch   0)
+r1>15 gof<50               bar 65 flybys 18 N/ndot 9.20e-03 unmatched 12 | flare cands   0 (touch   0)
+r1>15 gof<60               bar 65 flybys 18 N/ndot 9.20e-03 unmatched 12 | flare cands   0 (touch   0)
+r1>20 gof<30               bar 65 flybys 14 N/ndot 7.16e-03 unmatched  4 | flare cands   0 (touch   0)
+r1>20 gof<35               bar 65 flybys 15 N/ndot 7.67e-03 unmatched  7 | flare cands   0 (touch   0)
+r1>20 gof<40               bar 65 flybys 15 N/ndot 7.67e-03 unmatched  8 | flare cands   0 (touch   0)
+r1>20 gof<50               bar 65 flybys 15 N/ndot 7.67e-03 unmatched  8 | flare cands   0 (touch   0)
+r1>20 gof<60               bar 65 flybys 15 N/ndot 7.67e-03 unmatched  8 | flare cands   0 (touch   0)
+r1>25 gof<30               bar 65 flybys 12 N/ndot 6.13e-03 unmatched  1 | flare cands   0 (touch   0)
+r1>25 gof<35               bar 65 flybys 13 N/ndot 6.64e-03 unmatched  3 | flare cands   0 (touch   0)
+r1>25 gof<40               bar 65 flybys 13 N/ndot 6.64e-03 unmatched  4 | flare cands   0 (touch   0)
+r1>25 gof<50               bar 65 flybys 13 N/ndot 6.64e-03 unmatched  4 | flare cands   0 (touch   0)
+r1>25 gof<60               bar 65 flybys 13 N/ndot 6.64e-03 unmatched  4 | flare cands   0 (touch   0)
+r1>10 gof<30               bar 70 flybys 16 N/ndot 8.18e-03 unmatched 12 | flare cands   0 (touch   0)
+r1>10 gof<40               bar 70 flybys 17 N/ndot 8.69e-03 unmatched 17 | flare cands   0 (touch   0)
+r1>10 gof<50               bar 70 flybys 18 N/ndot 9.20e-03 unmatched 18 | flare cands   2 (touch   1)
+r1>15 gof<30               bar 70 flybys 16 N/ndot 8.18e-03 unmatched  7 | flare cands   0 (touch   0)
+r1>15 gof<40               bar 70 flybys 17 N/ndot 8.69e-03 unmatched 12 | flare cands   0 (touch   0)
+r1>15 gof<50               bar 70 flybys 18 N/ndot 9.20e-03 unmatched 12 | flare cands   0 (touch   0)
+r1>20 gof<30               bar 70 flybys 14 N/ndot 7.16e-03 unmatched  4 | flare cands   0 (touch   0)
+r1>20 gof<40               bar 70 flybys 15 N/ndot 7.67e-03 unmatched  8 | flare cands   0 (touch   0)
+r1>20 gof<50               bar 70 flybys 15 N/ndot 7.67e-03 unmatched  8 | flare cands   0 (touch   0)
+r1/TS>0.1 gof<20+0.1TS     bar 65 flybys 14 N/ndot 7.16e-03 unmatched  8 | flare cands   0 (touch   0)
+r1/TS>0.1 gof<20+0.15TS    bar 65 flybys 14 N/ndot 7.16e-03 unmatched  9 | flare cands   0 (touch   0)
+r1/TS>0.1 gof<20+0.2TS     bar 65 flybys 14 N/ndot 7.16e-03 unmatched  9 | flare cands   0 (touch   0)
+r1/TS>0.2 gof<20+0.1TS     bar 65 flybys 14 N/ndot 7.16e-03 unmatched  3 | flare cands   0 (touch   0)
+r1/TS>0.2 gof<20+0.15TS    bar 65 flybys 14 N/ndot 7.16e-03 unmatched  3 | flare cands   0 (touch   0)
+r1/TS>0.2 gof<20+0.2TS     bar 65 flybys 14 N/ndot 7.16e-03 unmatched  3 | flare cands   0 (touch   0)
+r1/TS>0.3 gof<20+0.1TS     bar 65 flybys 10 N/ndot 5.11e-03 unmatched  1 | flare cands   0 (touch   0)
+r1/TS>0.3 gof<20+0.15TS    bar 65 flybys 10 N/ndot 5.11e-03 unmatched  1 | flare cands   0 (touch   0)
+r1/TS>0.3 gof<20+0.2TS     bar 65 flybys 10 N/ndot 5.11e-03 unmatched  1 | flare cands   0 (touch   0)
+found flybys: best fit per injection (true TS, ts, r1, r2, gof, path)
+77 362.5 [370.4 267.2 181.4  20.1  14.3  24.9] n 3 top [370.7 266.6 180.6  20.1]
+119 105.7 [111.8  57.   31.   15.3   5.4  33.1] n 2 top [111.8  57.   31.   15.3]
+132 400.9 [358.7 -16.3 -16.3  18.5   1.8   5.9] n 3 top [358.7 -16.3 -16.3  18.5]
+133 569.3 [ 424.7 -101.2 -110.6  189.     4.3    7.7] n 3 top [599.3 137.9  40.6 217.2]
+134 219.6 [401.5 -73.5 -73.5 429.2   2.7  10.5] n 1 top [401.5 -73.5 -73.5 429.2]
+149 63.5 [72.5  1.1  1.1 28.8  0.9  6.7] n 1 top [72.5  1.1  1.1 28.8]
+156 82.7 [119.7  -5.3  -5.3 113.3   1.8   3.7] n 1 top [119.7  -5.3  -5.3 113.3]
+167 56.7 [ 70.6 -10.4 -10.4  11.7   2.5   7.8] n 1 top [ 70.6 -10.4 -10.4  11.7]
+173 54.5 [67.8  1.3  1.3 11.7  1.1  9.9] n 1 top [67.8  1.3  1.3 11.7]
+174 167.4 [172.   -8.7  -8.7  26.3   1.2   1.6] n 3 top [172.   -8.7  -8.7  26.3]
+181 127.0 [103.3  63.4  24.3  20.5  22.9   5.8] n 1 top [103.3  63.4  24.3  20.5]
+185 209.7 [172.3 -26.  -26.   11.8   3.6  18.2] n 3 top [223.7  16.5  -7.1  17.4]
+188 67.0 [72.6  6.  -2.4 11.7  3.8 14.7] n 2 top [72.6  6.  -2.4 11.7]
+211 491.9 [473.7 104.6 104.6  20.    1.7   2.8] n 6 top [496.3 101.4 101.4  20.6]
+239 152.0 [101.5  -5.7 -25.7  11.7   9.6  16.9] n 3 top [159.5  15.8 -18.3  13. ]
+243 122.2 [128.4  83.6  53.7  13.9  10.1  29.1] n 1 top [128.4  83.6  53.7  13.9]
+259 120.2 [121.3  34.   15.3  25.1  16.4  18.4] n 2 top [121.3  34.   15.3  25.1]
+266 1718.9 [1757.  1643.9 1531.5   33.4   51.7  255.9] n 3 top [1757.  1643.9 1531.5   33.4]
+279 360.5 [223.  105.1  34.1  23.9   8.1  17.4] n 3 top [370.  243.8 137.6 125.7]
+281 770.8 [ 585.   -29.4 -108.8  104.5    4.6   17.9] n 3 top [763.6  91.   24.3 194.3]
+282 64.3 [89.7 24.3  7.7 13.   2.5 15.3] n 1 top [89.7 24.3  7.7 13. ]
+300 82.8 [ 73.5 -13.3 -13.3  23.5   1.3  15.4] n 1 top [ 73.5 -13.3 -13.3  23.5]
+309 85.7 [ 92.  -16.8 -22.1  16.7   3.5   7.2] n 2 top [ 92.  -16.8 -22.1  16.7]
+319 275.1 [283.8 196.2 136.1  19.8   9.8  22.3] n 3 top [284.  195.8 134.7  20.6]
+321 1199.4 [1204.2 -451.7 -451.7   90.9    6.8    7.5] n 3 top [1220.6 -437.2 -437.2   92.9]
+327 78.4 [91.7 58.8 26.8 19.2 15.  21.9] n 1 top [91.7 58.8 26.8 19.2]
+330 505.9 [509.2  17.5 -20.4 177.8  14.   17.1] n 2 top [510.   24.8 -10.  178.5]
+335 45.8 [70.3 46.1 25.7 26.3  5.2 18.2] n 1 top [70.3 46.1 25.7 26.3]
+339 159.4 [163.6 -10.2 -11.2  16.4   2.3  14.5] n 3 top [163.6 -10.2 -11.2  16.4]
+359 126.9 [138.3  87.8  53.4  14.2   5.6  20.2] n 3 top [138.3  87.5  53.   14.3]
+361 1448.2 [278.  199.9 129.3  23.8  35.9  12.8] n 2 top [1453.9 1327.9 1207.8   59.4]
+373 65.6 [71.6 20.4  4.8 11.8  4.7 20.6] n 1 top [71.6 20.4  4.8 11.8]
+flare leaks nearest cut (gof<60,r1>5):
+[[135.7   6.1 -11.2  47.2   7.9   4.8]
+ [106.   12.    0.7  46.6  18.5  11.8]
+ [100.5   9.9   0.3  45.5   6.1  11.8]
+ [ 95.9  14.4   6.4  45.   22.6  11.8]]
