@@ -1,0 +1,64 @@
+r1>15 gof<25                 flybys [np.int64(14), np.int64(8)] mean N/ndot 5.62e-03 limit  820 | flares42 full 0, flares41 audit 0
+r1>15 gof<40                 flybys [np.int64(17), np.int64(10)] mean N/ndot 6.90e-03 limit  668 | flares42 full 3, flares41 audit 0
+r1>20 gof<25                 flybys [np.int64(12), np.int64(8)] mean N/ndot 5.11e-03 limit  902 | flares42 full 0, flares41 audit 0
+r1>20 gof<40                 flybys [np.int64(15), np.int64(10)] mean N/ndot 6.39e-03 limit  721 | flares42 full 2, flares41 audit 0
+r1>25 gof<25                 flybys [np.int64(10), np.int64(8)] mean N/ndot 4.60e-03 limit 1002 | flares42 full 0, flares41 audit 0
+r1>25 gof<40                 flybys [np.int64(13), np.int64(10)] mean N/ndot 5.88e-03 limit  784 | flares42 full 1, flares41 audit 0
+r1>30 gof<25                 flybys [np.int64(10), np.int64(8)] mean N/ndot 4.60e-03 limit 1002 | flares42 full 0, flares41 audit 0
+r1>30 gof<40                 flybys [np.int64(13), np.int64(10)] mean N/ndot 5.88e-03 limit  784 | flares42 full 0, flares41 audit 0
+r1>35 gof<25                 flybys [np.int64(10), np.int64(6)] mean N/ndot 4.09e-03 limit 1127 | flares42 full 0, flares41 audit 0
+r1>35 gof<40                 flybys [np.int64(12), np.int64(8)] mean N/ndot 5.11e-03 limit  902 | flares42 full 0, flares41 audit 0
+r1>40 gof<25                 flybys [np.int64(10), np.int64(6)] mean N/ndot 4.09e-03 limit 1127 | flares42 full 0, flares41 audit 0
+r1>40 gof<40                 flybys [np.int64(12), np.int64(7)] mean N/ndot 4.86e-03 limit  949 | flares42 full 0, flares41 audit 0
+r1>15 r2>0 gof<40            flybys [np.int64(15), np.int64(10)] mean N/ndot 6.39e-03 limit  721 | flares42 full 2, flares41 audit 0
+r1>15 r2>10 gof<40           flybys [np.int64(13), np.int64(7)] mean N/ndot 5.11e-03 limit  902 | flares42 full 1, flares41 audit 0
+r1>15 r2>13 gof<40           flybys [np.int64(13), np.int64(6)] mean N/ndot 4.86e-03 limit  949 | flares42 full 0, flares41 audit 0
+r1>15 r2>15 gof<40           flybys [np.int64(13), np.int64(6)] mean N/ndot 4.86e-03 limit  949 | flares42 full 0, flares41 audit 0
+r1>15 r2>20 gof<40           flybys [np.int64(12), np.int64(6)] mean N/ndot 4.60e-03 limit 1002 | flares42 full 0, flares41 audit 0
+r1>15 r2>25 gof<40           flybys [np.int64(11), np.int64(5)] mean N/ndot 4.09e-03 limit 1127 | flares42 full 0, flares41 audit 0
+r1>25 r2>13 gof<60           flybys [np.int64(13), np.int64(6)] mean N/ndot 4.86e-03 limit  949 | flares42 full 0, flares41 audit 0
+r1>25 r2>20 gof<60           flybys [np.int64(12), np.int64(6)] mean N/ndot 4.60e-03 limit 1002 | flares42 full 0, flares41 audit 0
+flybys passing committed rule: ts r1 r2 gof path tau
+[[1757.  1643.9 1531.5   33.4   51.7  255.9]
+ [1756.9 1643.9 1531.4   33.5   51.7  255.9]
+ [1756.2 1643.  1530.5   33.7   51.7  305.9]
+ [ 496.3  101.4  101.4   20.6    1.8    2.8]
+ [ 495.4  102.1  102.1   20.6    1.8    2.8]
+ [ 473.7  104.6  104.6   20.     1.7    2.8]
+ [ 370.7  266.6  180.6   20.1   14.3   24.6]
+ [ 370.4  267.2  181.4   20.1   14.3   24.9]
+ [ 370.2  266.3  181.1   20.2   14.3   24.6]
+ [ 284.   195.8  134.7   20.6    9.9   22.2]
+ [ 283.8  196.2  136.1   19.8    9.8   22.3]
+ [ 283.6  196.2  135.9   20.9    9.9   22.4]
+ [ 278.   199.9  129.3   23.8   35.9   12.8]
+ [ 223.7   16.5   -7.1   17.4    4.2   18.2]
+ [ 223.   105.1   34.1   23.9    8.1   17.4]
+ [ 159.5   15.8  -18.3   13.     6.8   16.9]
+ [ 138.3   87.5   53.    14.3    5.6   20.2]
+ [ 138.3   87.8   53.4   14.2    5.6   20.2]
+ [ 137.8   87.5   53.3   14.4    5.6   21.3]
+ [ 128.4   83.6   53.7   13.9   10.1   29.1]
+ [ 121.3   34.    15.3   25.1   16.4   18.4]
+ [ 116.9   23.7    3.    32.9   16.3   18.4]
+ [ 111.8   57.    31.    15.3    5.4   33.1]
+ [ 111.8   57.    31.    15.3    5.4   33.1]
+ [ 103.3   63.4   24.3   20.5   22.9    5.8]
+ [  91.7   58.8   26.8   19.2   15.    21.9]
+ [  89.7   24.3    7.7   13.     2.5   15.3]
+ [  71.6   20.4    4.8   11.8    4.7   20.6]
+ [  70.3   46.1   25.7   26.3    5.2   18.2]]
+flybys passing committed rule: ts r1 r2 gof path tau
+[[213.1  99.3  42.8  31.9   8.6  23.6]
+ [187.  146.9 120.4  16.   51.4  18.9]
+ [177.7  58.2   1.4  15.4  10.6  19.8]
+ [167.6  80.4  10.   26.5  38.3  54.7]
+ [145.8  98.6  72.8  18.1  12.2   5.4]
+ [103.   54.4  24.8  17.7  13.1  23.4]
+ [ 90.4  68.4  47.3  11.8  28.6   9.1]
+ [ 88.8  58.1  31.6  14.2   8.3  25. ]
+ [ 82.2  35.5   5.7  34.9  12.  196.7]
+ [ 70.4  30.1   5.4  12.3   9.3  21.3]]
+gof<40 flare fits 38 r1 quantiles [-4.6 13.2 24.3 26.3]
+--- v2: TS>75 r1>30 gof<40
+flybys [np.int64(12), np.int64(8)] mean N/ndot 5.11e-03 limit 902 flares [np.int64(0), np.int64(0)]

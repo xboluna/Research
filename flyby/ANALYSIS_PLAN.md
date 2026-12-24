@@ -1,5 +1,19 @@
 # Discovery search: analysis plan
 
+## Outcome of version 1: FAILED validation (24 Dec 2026)
+Finalizing all 1,699 flare-42 fits, 3 passed (two flares; the random audit of 400 had shown 0). Criterion 1 fails, so
+the real sky was not searched. In each leak the fit puts the explosion just after a flare, so the flare passes as the
+final brightening, and noise along the rest of the track supplies r1 = 19-26. Scrambled skies alone reach r1 of 35-44.
+Flyby 32 also gave N/ndot = 5.1e-3 (10 flybys), against 8.7e-3 (17) on the tuning sky.
+Scrambled sky 105 reached TS 68.2, close to the bar of 70.
+
+## Version 2 (tuned on pairs 1 and 2; committed before pair 3 was generated)
+TS > 75, r1 > 30, gof < 40. Validation is as in version 1 but on new skies flare 43 and flyby 33, with every clustered
+flare fit finalized, plus scrambled skies 101-112. Same go/no-go criteria. Sensitivity is quoted from flyby 33.
+This is the last planned rework: if version 2 leaks, the search as designed is reported as not ready.
+
+Everything below is version 1 as originally committed.
+
 Status: **provisional, not frozen.** The unscrambled sky has not been searched. This file was committed before any
 result from the validation pair (flyby 32, flare 42) existed.
 
