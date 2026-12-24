@@ -5,8 +5,8 @@ import numpy as np, numba as nb, healpy as hp
 from scipy.optimize import minimize
 from concurrent.futures import ProcessPoolExecutor
 from tracks import *
-from tracks import _fit
-FH = ndot(np.array(1.5)); FH = FH / (FH * DE).sum()          # hard template: PBH ~1.5 yr from explosion (T~20 GeV), unit 1-500 GeV flux
+from tracks import _fit, _close
+def shape(T): f = ndot(np.array(tau_of_T(T))); return f / (f * DE).sum()     # unit 1-500 GeV flux template
 
 @nb.njit(inline='always')
 def cell(x, y, z, NC, OFF):
@@ -43,11 +43,11 @@ def _geom(s):
     if not _geo:
         ra = np.concatenate([(np.arange(n) + .5) * 360 / n for n in NC]); de = np.repeat(DECC, NC); _geo.update(p8=hp.ang2pix(8, ra, de, lonlat=True), ok=s.mask[hp.ang2pix(NS_B, ra, de, lonlat=True)])
     return _geo['p8'], _geo['ok']
-def build_maps(s, dt, f0, g):
+def build_maps(s, dt, f0, g, T=20.):
     """L[t, x]: LLR of the photons in time bin t for a source of flux f0 at x, minus the time-averaged sky's own contribution.
     g = fraction of the mission a track of this speed tier dwells within a PSF: the per-bin penalty is log1p(g q)/g, which is
     exact for a parked source (g=1: static residuals cancel) and tends to the usual linear term for fast movers (g->0)."""
-    tmax = WT[s.weeks[-1]] + .01; nt = int(np.ceil(tmax / dt)); q0 = f0 * FH[s.b] / s.I
+    tmax = WT[s.weeks[-1]] + .01; nt = int(np.ceil(tmax / dt)); q0 = f0 * shape(T)[s.b] / s.I
     L = _paint(s, np.clip((s.yr / dt).astype(int), 0, nt - 1), nt, q0); Q = _paint(s, np.arange(len(s.e)) % 8, 8, q0 * g, .02 * g).sum(0) / g
     p8, ok = _geom(s); wb = np.clip((WT[s.weeks] / dt).astype(int), 0, nt - 1); fb = np.zeros((nt, 768)); np.add.at(fb, wb, s.frac)
     for t in range(nt): L[t] -= (fb[t][p8] * Q).astype('f4'); L[t][~ok] = 0
@@ -105,19 +105,31 @@ def refine(s, tr, dt, full=True):
     va, ex, rt, ta, row = tr; t1, t2 = row[4] * dt, (row[5] + 1) * dt; tm = .5 * (t1 + t2); p = rt * (tm - ta)
     n = va * np.cos(p) + ex * np.sin(p); e1 = -va * np.sin(p) + ex * np.cos(p); base = (n, e1, np.cross(n, e1)); tl = WT[s.weeks]
     pp = rt * (tl - ta); dirs = va * np.cos(pp)[:, None] + ex * np.sin(pp)[:, None]; g = near(s, dirs); ph0 = tuple(a[g] for a in (s.yr, s.e, s.k, s.b, s.I, s.v))
-    end = tl[-1]
+    # keep only photons that can matter within ~1 deg of the seed track: soft ones on-time, hard ones on- or off-time (static term)
+    pu = rt * (ph0[0].astype('f8') - ta); on = np.linalg.norm(va * np.cos(pu)[:, None] + ex * np.sin(pu)[:, None] - ph0[5], axis=1); rc = np.radians(s.rcut[ph0[2], s.psf.je(ph0[1])] + 1.0)
+    keep = on < rc; h = np.flatnonzero((ph0[3] >= BX) & ~keep)
+    if len(h):
+        hx, _, _ = _close(dirs[::max(1, len(dirs) // 300)], ph0[5][h].astype('f8'), rc[h] - np.radians(.4)); keep[h[np.unique(hx)]] = True
+    ph0 = tuple(a[keep] for a in ph0); end = tl[-1]
     def f(q, ph=ph0):
         if not (-1.5 < q[5] < 6.5) or np.abs(q[4]) > 3 or 10**q[5] < .3: return 0.
         n0, w, _, tau = params_to_track(q, tm, base); return -ts_track(s, n0, w, tau, .01, ph)[0]
     best = None
-    for tau in {round(float(max(t2, .5)) + .2, 2), 30., 1e4}:
+    for tau in {round(float(max(t2, .5)) + .2, 2), 30., tau_of_T(1.5), tau_of_T(.5)}:
         q0 = np.array([0, 0, rt, 0, 0, np.log10(tau)]); v0 = f(q0)
         if best is None or v0 < best[0]: best = (v0, q0)
     v0, q = best; sc = np.array([.002, .002, .001, .001, .03, .15]); T = max(t2 - t1, .5); sc[2:4] = .003 / T * 2
     for it in range(2 if full else 1):
         sim = np.vstack([q] + [q + sc * np.eye(6)[i] * (1 if it == 0 else -.5) for i in range(6)])
-        r = minimize(f, q, method='Nelder-Mead', options=dict(initial_simplex=sim, maxfev=260, xatol=1e-5, fatol=.05)); q = r.x
+        r = minimize(f, q, method='Nelder-Mead', options=dict(initial_simplex=sim, maxfev=(140, 260)[it], xatol=1e-5, fatol=.05)); q = r.x
+        if -r.fun < 28: break
     n0, w, _, tau = params_to_track(q, tm, base); return -r.fun, n0, w, tau, ph0
-"""Search tiers: time bin [yr], speed range [deg/yr], pair separation [yr], reference 1-500 GeV flux, dwell fraction."""
-TIERS = [(.5, (0., .3), (3., 19.), 1e-10, .25), (.25, (.25, 1.), (2., 14.), 1.5e-10, .05), (.0625, (.9, 4.), (.5, 3.5), 3e-10, .01)]
-TEST_TIERS = [(.25, (0., 1.), (.5, 2.6), 5e-10, .4), (.0625, (.9, 5.), (.3, 2.6), 5e-10, .06)]
+"""Search tiers: time bin [yr], speed range [deg/yr], pair separation [yr], reference 1-500 GeV flux, dwell fraction,
+template temperature [GeV], seed photon energy range [MeV], minimum PSF class. Hot holes seed on >10 GeV photons; cool ones
+(peak photon energy ~5-6 T) are closer, faster, and need few-GeV seeds."""
+HOT = [(.5, (0., .3), (3., 19.), 1e-10, .25, 20., (1e4, 5e5), 0), (.25, (.25, 1.), (2., 14.), 1.5e-10, .05, 20., (1e4, 5e5), 0),
+       (.0625, (.9, 4.), (.5, 3.5), 3e-10, .01, 20., (1e4, 5e5), 0)]
+COOL = [(.0625, (.6, 4.), (.4, 2.5), 2e-10, .01, 1.5, (4e3, 3e4), 2), (.04, (3., 13.), (.08, .9), 5e-10, .004, 1.5, (4e3, 3e4), 2),
+        (.0625, (.6, 4.), (.3, 1.6), 2e-10, .01, .5, (2e3, 7e3), 3), (.04, (3., 13.), (.08, .6), 5e-10, .004, .5, (2e3, 7e3), 3)]
+TIERS = HOT + COOL
+TEST_TIERS = [(.25, (0., 1.), (.5, 2.6), 5e-10, .4, 20., (1e4, 5e5), 0), (.0625, (.9, 5.), (.3, 2.6), 5e-10, .06, 20., (1e4, 5e5), 0)]

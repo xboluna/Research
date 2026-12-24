@@ -117,8 +117,10 @@ def _fit2(q, qb, M):                                       # max_F sum log1p(F q
 @nb.njit(cache=True, fastmath=True)
 def _close(x, v, cut):
     o1 = []; o2 = []; o3 = []
+    a, b = x[0], x[len(x) - 1]; px = a[1] * b[2] - a[2] * b[1]; py = a[2] * b[0] - a[0] * b[2]; pz = a[0] * b[1] - a[1] * b[0]; pn = np.sqrt(px * px + py * py + pz * pz)
     for i in range(len(v)):
         lim = 1 - .5 * cut[i]**2
+        if pn > 1e-3 and abs(px * v[i, 0] + py * v[i, 1] + pz * v[i, 2]) / pn > cut[i] * 1.02: continue
         for w in range(len(x)):
             c = v[i, 0] * x[w, 0] + v[i, 1] * x[w, 1] + v[i, 2] * x[w, 2]
             if c > lim: o1.append(i); o2.append(w); o3.append(np.sqrt(max(2 - 2 * c, 1e-10)))

@@ -34,7 +34,7 @@ def merge(out=None):
     np.savez(out or D + '/store.npz', t=P['t'], e=P['e'], k=P['k'], b=b, I=P['I'], v=v, w=P['w'], start=st, weeks=ws, norm=glob_r, loc=loc)
     return n, m, glob_r, loc
 if __name__ == '__main__':
-    n, m, g, loc = merge(D + '/store_test.npz' if 'test' in sys.argv else None)
+    n, m, g, loc = merge(D + '/' + sys.argv[1] if len(sys.argv) > 1 else None)
     lat = hp.pix2ang(8, np.arange(768), lonlat=True); gb = hp.Rotator(coord=['C', 'G'])(np.radians(90 - lat[1]), np.radians(lat[0])); gb = 90 - np.degrees(gb[0]); hl = abs(gb) > 20
     print('photons', int(n.sum()), 'weeks', len(weeks_done())); print('data/model |b|>20 by energy (1->500 GeV):', np.round(n[hl].sum((0, 2)) / m[hl].sum((0, 2)), 3))
     print('by PSF type', np.round(n[hl].sum((0, 1)) / m[hl].sum((0, 1)), 3)); r = n.sum((1, 2)) / m.sum((1, 2))
