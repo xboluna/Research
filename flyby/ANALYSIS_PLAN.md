@@ -2,8 +2,9 @@
 
 ## OUTCOME (25 Dec 2026): no candidate passes
 The unscrambled sky was searched once with the frozen rule. 169 clustered fits, 111 with TS > 75 in 84 clusters, **0 pass**
-(37 pass the path test, 13 the timing test, none both). No tier reached the 1,200 cap (190, 241, 490). The final
-limit awaits flyby injections into the unscrambled sky (`results/inject_real.py`).
+(37 pass the path test, 13 the timing test, none both). No tier reached the 1,200 cap (190, 241, 490).
+Final limit, from flybys injected into the unscrambled sky (`results/inject_real.py`, `final_limit.py`): 11 of 400 pass,
+N/ndot = 5.6e-3, **99% limit 823 per pc^3 per yr**, counting-error range 588-1169. The scrambled-sky value was 647.
 
 A search with thresholds from scrambled skies alone would have reported 84 clusters above TS 75, where 12 scrambled skies gave
 none. After unblinding, each was traced to the densest burst of arrival on its track (`results/real_bursts.py`): 13 bursts.

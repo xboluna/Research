@@ -1,7 +1,36 @@
-# Flyby search, phase 1: can Fermi-LAT find a nearby evaporating black hole drifting past?
+# Searching 18 years of Fermi-LAT data for a nearby evaporating black hole drifting past
+
+**Result: no candidate.** The unscrambled sky was searched once with a rule frozen in advance (`ANALYSIS_PLAN.md`).
+99% limit on the local explosion rate: **823 per pc^3 per yr** (95%: 536), hot channel, assuming the flyby population in
+`endtoend.py`. Efficiency was measured by injecting 400 flybys into the unscrambled sky: 11 pass, against 14 in a scrambled sky.
+
+| 99% limit (pc^-3 yr^-1) | |
+|---|---|
+| LHAASO | 181 |
+| **This search** | **823** (588-1169 from counting error on 11 recoveries alone) |
+| Fermi-LAT 2018 (arXiv:1802.00100, 4 yr, 3FGL sources) | 7,200 |
+
+Not included in the 823: systematics on exposure (the model overpredicts counts up to ~2x at the highest energies; injected signals
+are scaled down to match), emission model, and velocity/density assumptions. Injections used the same seed as validation sky 33.
+
+**Bursts are the dominant background.** At the same score threshold (TS > 75), 12 scrambled skies give 0 track clusters and the
+real sky gives 84, traced to 13 bursts, mostly gamma-ray bursts. Two post-fit tests remove all 84 (`r1`: score left after deleting
+the best 1 degree of path; `gof`: photon arrival times against the fitted light curve), at the cost of about 60% of the flybys
+found (34 -> 14 in the scrambled sky, 34 -> 11 in the real one).
+
+## What is and is not new
+- Not new: searching Fermi data for moving PBHs (1802.00100), or an all-sky moving-source search (2610.14058, steady sources).
+- Not new: noting that flares can mimic motion. 1802.00100 reports it, with a solar-flare false positive and photon weights as
+  mitigation. 2610.14058 states that scrambling removes variable sources and leaves uncatalogued ones untested. It links yearly
+  clusters, so a single short burst may affect it far less than this search. We have not tested that.
+- Apparently new, from a limited literature check: one likelihood for motion, brightening and spectrum over 18 yr; injected-flare
+  validation; the measured size of the burst background; the timing test.
+
+---
+# Phase 1 record: flyby search: can Fermi-LAT find a nearby evaporating black hole drifting past?
 
 **Verdict: the gate was not met.** The gate was blind reach within 2x of the ideal forecast. Blind reach is 2.7x short
-(68% counting range 2.3-3.3). The real, unscrambled sky has not been searched.
+(68% counting range 2.3-3.3). (Written before the discovery search above.)
 
 959 weeks of LAT data (SOURCE class, 1-500 GeV, 62% of the sky after masking), time-scrambled, with simulated flybys injected.
 "N/ndot" is expected detections per unit explosion rate (pc^3 yr); limits assume zero candidates. Detection bar TS > 65.

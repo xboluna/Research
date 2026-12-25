@@ -1,0 +1,5 @@
+scrambled: injections passing 14 (68% 10.3-18.8), score>75 only 34, unmatched passing fits 1, W 5.0903e-04, N/ndot 7.13e-03, limit 99% 647 (eff range 482-878), 95% 421
+  P check [  11.62163469   10.64060843 1289.06355792]
+unscrambled: injections passing 11 (68% 7.7-15.4), score>75 only 34, unmatched passing fits 0, W 5.0903e-04, N/ndot 5.60e-03, limit 99% 823 (eff range 588-1169), 95% 536
+  P check [  11.62163469   10.64060843 1289.06355792]
+lost in unscrambled [np.int64(19), np.int64(67), np.int64(266)] gained []
