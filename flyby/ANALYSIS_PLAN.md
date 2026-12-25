@@ -13,6 +13,8 @@ skies, so its calibration holds, though it is not optimal. Only the injected fly
 flyby seeds 33, 34, 35, 36 (400 each) injected into the unscrambled sky at nominal response, pooled, whatever they give.
 Exposure systematic: 10%.
 
+**Result: 14, 12, 10, 10 pass; 46 of 1,600; N/ndot = 5.8e-3; 99% limit 792 (counting 687-934).** Supersedes 823 below.
+
 ## OUTCOME (25 Dec 2026): no candidate passes
 The unscrambled sky was searched once with the frozen rule. 169 clustered fits, 111 with TS > 75 in 84 clusters, **0 pass**
 (37 pass the path test, 13 the timing test, none both). No tier reached the 1,200 cap (190, 241, 490).

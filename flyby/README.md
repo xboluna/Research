@@ -1,17 +1,19 @@
 # Searching 18 years of Fermi-LAT data for a nearby evaporating black hole drifting past
 
 **Result: no candidate.** The unscrambled sky was searched once with a rule frozen in advance (`ANALYSIS_PLAN.md`).
-99% limit on the local explosion rate: **823 per pc^3 per yr** (95%: 536), hot channel, assuming the flyby population in
-`endtoend.py`. Efficiency was measured by injecting 400 flybys into the unscrambled sky: 11 pass, against 14 in a scrambled sky.
+99% limit on the local explosion rate: **792 per pc^3 per yr** (95%: 515). Hot channel; efficiency from 1,600 flybys injected into
+the unscrambled sky at nominal LAT response, 46 recovered.
 
 | 99% limit (pc^-3 yr^-1) | |
 |---|---|
 | LHAASO | 181 |
-| **This search** | **823** (588-1169 from counting error on 11 recoveries alone) |
-| Fermi-LAT 2018 (arXiv:1802.00100, 4 yr, 3FGL sources) | 7,200 |
+| **This search** | **792** |
+| Fermi-LAT 2018 (arXiv:1802.00100, 4 yr, 3FGL sources) | 7,200 (their systematic range 4,800-15,300) |
 
-Not included in the 823: systematics on exposure (the model overpredicts counts up to ~2x at the highest energies; injected signals
-are scaled down to match), emission model, and velocity/density assumptions. Injections used the same seed as validation sky 33.
+Uncertainty on 792 (`results/systematics.txt`, by reweighting recoveries): counting 687-934; exposure +-10% 700-910; emission
+normalisation +-29% as in the 2018 paper 573-1252; velocity laws 754-1126; all pushed the conservative way together 1331.
+The slow and combined cases rest on only 9-12 effective recoveries. Not tested: a different emission spectrum (e.g. BlackHawk).
+An earlier value, 823, used injections made too faint by a background-map bug (see below); it is superseded.
 
 **Bursts are the dominant background.** At the same score threshold (TS > 75), 12 scrambled skies give 0 track clusters and the
 real sky gives 84, traced to 13 bursts, mostly gamma-ray bursts. Two post-fit tests remove all 84 (`r1`: score left after deleting
@@ -52,7 +54,8 @@ found (34 -> 14 in the scrambled sky, 34 -> 11 in the real one).
   drift to T < 0.3 GeV score up to 258 on a null sky. The all-source row above includes such sources, so treat it as optimistic.
 - The cool tiers and a window-growing fit were tried and rejected: the latter scored up to 721 on a null sky.
   Commit 3ba2122 contains the cold starting points that cause this; do not use its fit.
-- Exposure model overpredicts counts by up to ~2x at the highest energies, cause unknown. Injected signals are scaled down to match.
+- `bkg.npy` is up to 2x too bright for sharp, high-energy photons: PSF ringing clipped to positive in `build_background`. NOT fixed in the code,
+  because the frozen search used it. Fix it before any new search. Phase 1 numbers were made with signals scaled down by this error.
 - The hot full-archive runs predate the faster pair search (identical scores verified on 2.6 yr) and were not repeated with it.
 
 ## Reproduce

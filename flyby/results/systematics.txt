@@ -1,0 +1,13 @@
+46 recovered; distance pc 16/50/84/max [0.0097 0.0229 0.0399 0.0598] T GeV at start [ 2.4  4.4  7.9  9.7 13.4] speed [210. 343. 496.]
+baseline: Sun 232, dispersion 156/axis (270 3D)      N/ndot 5.82e-03  99% limit   792  (effective recoveries 46)
+exposure +10%                                        N/ndot 6.58e-03  99% limit   700  (effective recoveries 45)
+exposure -10%                                        N/ndot 5.07e-03  99% limit   910  (effective recoveries 45)
+emission +29% (2018 paper aggressive)                N/ndot 8.04e-03  99% limit   573  (effective recoveries 41)
+emission -29% (2018 paper conservative)              N/ndot 3.68e-03  99% limit  1252  (effective recoveries 35)
+Sun 220                                              N/ndot 5.71e-03  99% limit   807  (effective recoveries 46)
+Sun 250 (2018 baseline)                              N/ndot 5.98e-03  99% limit   771  (effective recoveries 45)
+slow: Sun 100, 150 3D dispersion                     N/ndot 4.10e-03  99% limit  1126  (effective recoveries 12)
+fast: Sun 300, 350 3D dispersion                     N/ndot 6.11e-03  99% limit   754  (effective recoveries 24)
+all aggressive (as 2018 Table 1)                     N/ndot 5.16e-03  99% limit   894  (effective recoveries 9)
+all conservative (as 2018 Table 1)                   N/ndot 3.46e-03  99% limit  1331  (effective recoveries 11)
+counting only 68%: 687-934

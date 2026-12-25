@@ -1,0 +1,5 @@
+seed 33: injected photons 17519, true TS>65 65, score only 39, pass 14, unmatched passing 1, limit alone 647
+seed 34: injected photons 17260, true TS>65 54, score only 32, pass 12, unmatched passing 8, limit alone 760
+seed 35: injected photons 20580, true TS>65 58, score only 28, pass 10, unmatched passing 4, limit alone 910
+seed 36: injected photons 15627, true TS>65 54, score only 29, pass 10, unmatched passing 2, limit alone 916
+pooled 4 skies: 46 pass, N/ndot 5.82e-03, 99% limit 792 (counting 68%: 677-928), 95% 515

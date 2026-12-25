@@ -1,0 +1,15 @@
+33 ts 95 r1 42 gof 19 cluster 112 tau 20.7 | injected overlaps (frac of fit, id, photons, true TS) [(0.229, 35, 227, 292.8)] | best overlap with a real-sky fit 0.00
+34 ts 273 r1 79 gof 23 cluster 127 tau 3.5 | injected overlaps (frac of fit, id, photons, true TS) [(0.152, 223, 1814, 6076.0)] | best overlap with a real-sky fit 0.00
+34 ts 263 r1 57 gof 38 cluster 35 tau 2.5 | injected overlaps (frac of fit, id, photons, true TS) [(0.273, 223, 1814, 6076.0)] | best overlap with a real-sky fit 0.00
+34 ts 166 r1 31 gof 26 cluster 96 tau 1.9 | injected overlaps (frac of fit, id, photons, true TS) [(0.28, 223, 1814, 6076.0)] | best overlap with a real-sky fit 0.00
+34 ts 159 r1 43 gof 33 cluster 50 tau 4.3 | injected overlaps (frac of fit, id, photons, true TS) [(0.196, 223, 1814, 6076.0)] | best overlap with a real-sky fit 0.00
+34 ts 155 r1 78 gof 39 cluster 73 tau 12.4 | injected overlaps (frac of fit, id, photons, true TS) [(0.198, 223, 1814, 6076.0), (0.006, 335, 79, 268.5)] | best overlap with a real-sky fit 0.00
+34 ts 143 r1 70 gof 34 cluster 73 tau 12.8 | injected overlaps (frac of fit, id, photons, true TS) [(0.168, 223, 1814, 6076.0), (0.024, 346, 72, 57.8), (0.036, 64, 23, 12.3)] | best overlap with a real-sky fit 0.04
+34 ts 138 r1 38 gof 39 cluster 87 tau 6.3 | injected overlaps (frac of fit, id, photons, true TS) [(0.133, 223, 1814, 6076.0)] | best overlap with a real-sky fit 0.04
+34 ts 103 r1 35 gof 38 cluster 199 tau 17.5 | injected overlaps (frac of fit, id, photons, true TS) [(0.227, 223, 1814, 6076.0)] | best overlap with a real-sky fit 0.02
+35 ts 145 r1 74 gof 18 cluster 219 tau 18.5 | injected overlaps (frac of fit, id, photons, true TS) [(0.113, 67, 247, 389.2)] | best overlap with a real-sky fit 0.00
+35 ts 121 r1 49 gof 29 cluster 219 tau 93.6 | injected overlaps (frac of fit, id, photons, true TS) [(0.1, 67, 247, 389.2)] | best overlap with a real-sky fit 0.00
+35 ts 117 r1 38 gof 37 cluster 327 tau 13.7 | injected overlaps (frac of fit, id, photons, true TS) [(0.09, 319, 1604, 9035.9)] | best overlap with a real-sky fit 0.00
+35 ts 109 r1 40 gof 17 cluster 219 tau 18.5 | injected overlaps (frac of fit, id, photons, true TS) [(0.096, 67, 247, 389.2), (0.029, 328, 7, 7.2)] | best overlap with a real-sky fit 0.00
+36 ts 90 r1 40 gof 39 cluster 120 tau 7.1 | injected overlaps (frac of fit, id, photons, true TS) [(0.043, 199, 39, 65.1), (0.032, 22, 29, 16.3)] | best overlap with a real-sky fit 0.01
+36 ts 82 r1 33 gof 40 cluster 164 tau 7.1 | injected overlaps (frac of fit, id, photons, true TS) [(0.043, 199, 39, 65.1)] | best overlap with a real-sky fit 0.00
