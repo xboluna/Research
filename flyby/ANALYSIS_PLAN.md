@@ -1,5 +1,18 @@
 # Discovery search: analysis plan and outcome
 
+## CORRECTION to the limit (written before the corrected injections were run)
+The "exposure overpredicts by up to 2x" problem was a bug in the background map, not the exposure. `build_background` smooths
+point sources in harmonic space; the sharp high-energy PSF rings and negative ripples are clipped to positive, so the stored map
+is up to 2x too bright (`results/diag_background_map.py`). `norm` absorbed that, and was then wrongly applied to signals too.
+Check independent of the diffuse map: photons from nearby blazars over the nominal-response prediction are 0.91, 0.98, 1.01, 1.00
+at 3-12, 12-31, 31-77, 77-197 GeV and 0.84 above (`results/diag_nearby_vs_distant.py`); distant blazars drop to 0.27 above 197 GeV,
+as expected from absorption by extragalactic background light.
+
+The search, rule and single unblinded result stay exactly as they are: the score uses the same map for scrambled, flare and real
+skies, so its calibration holds, though it is not optimal. Only the injected flybys were too faint. Final limit, fixed now:
+flyby seeds 33, 34, 35, 36 (400 each) injected into the unscrambled sky at nominal response, pooled, whatever they give.
+Exposure systematic: 10%.
+
 ## OUTCOME (25 Dec 2026): no candidate passes
 The unscrambled sky was searched once with the frozen rule. 169 clustered fits, 111 with TS > 75 in 84 clusters, **0 pass**
 (37 pass the path test, 13 the timing test, none both). No tier reached the 1,200 cap (190, 241, 490).
