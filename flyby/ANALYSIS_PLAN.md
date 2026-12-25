@@ -1,4 +1,21 @@
-# Discovery search: analysis plan
+# Discovery search: analysis plan and outcome
+
+## OUTCOME (25 Dec 2026): no candidate passes
+The unscrambled sky was searched once with the frozen rule. 169 clustered fits, 111 with TS > 75 in 84 clusters, **0 pass**
+(37 pass the path test, 13 the timing test, none both). No tier reached the 1,200 cap (190, 241, 490). The final
+limit awaits flyby injections into the unscrambled sky (`results/inject_real.py`).
+
+A search with thresholds from scrambled skies alone would have reported 84 clusters above TS 75, where 12 scrambled skies gave
+none. After unblinding, each was traced to the densest burst of arrival on its track (`results/real_bursts.py`): 13 bursts.
+- Eight gamma-ray bursts, matched in time and position to published detections: 130427A (21 clusters), 131231A (13), 260924A (11),
+  090902B (10), 221023A (5), 160625B (5), 250706B/C (5), 090926A (3).
+- GRB 250919A (1): matches in time; position checked only against a coarse 2-degree localization.
+- Nova V462 Lupi, 2025 (2), ATel 17249.
+- Fermi J1443+7152, new source, May 2026 (5), ATel 17773: matched by name and date only, circular not read.
+- 4FGL source NVSS J154442+501711, a BL Lac, 2019 (2): positional match only.
+- RA 332.95, Dec +33.21, about Aug 2025, TS 75.2 (1): no counterpart found in a brief search. It fails the rule.
+Being within 1 degree of a variable catalogued source is NOT evidence: 72 of 84 tracks are, against 81% of the same tracks
+randomly rotated. The planned masking test would have needed that control; it was not needed since nothing passed.
 
 ## FROZEN: version 2 passed validation (committed before the unscrambled sky was searched)
 - Flare 43, all 1,707 clustered fits finalized: 0 pass. Scrambled skies 101-112: 0 pass (highest TS 70.1).
